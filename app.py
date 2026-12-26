@@ -39,6 +39,7 @@ def service_worker():
 def analyze():
     data = request.get_json(silent=True) or {}
     raw_number = (data.get("phone") or "").strip()
+    raw_name = (data.get("name") or "").strip()
 
     if not raw_number:
         return jsonify({"error": "يرجى إدخال رقم هاتف مع رمز الدولة، مثل +9639xxxxxxxx"}), 400
@@ -53,8 +54,10 @@ def analyze():
             return jsonify({"error": "الرقم غير صالح من حيث الطول أو الصيغة."}), 400
 
         e164 = phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.E164)
+        plain = e164.replace("+", "")
         intl = phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.INTERNATIONAL)
         national = phonenumbers.format_number(parsed, phonenumbers.PhoneNumberFormat.NATIONAL)
+        region_code = (phonenumbers.region_code_for_number(parsed) or "sy").lower()
 
         location = geocoder.description_for_number(parsed, "ar") or "غير متوفر"
         operator = carrier.name_for_number(parsed, "en") or "غير متوفر"
@@ -62,13 +65,29 @@ def analyze():
         num_type = get_number_type_name(phonenumbers.number_type(parsed))
 
         q_exact = urllib.parse.quote(f'"{e164}"')
-        q_plain = urllib.parse.quote(e164.replace("+", ""))
+        q_plain = urllib.parse.quote(plain)
+        q_local = urllib.parse.quote(national.replace(" ", ""))
+
         osint_links = [
-            {"label": "بحث Google (صيغة دولية)", "url": f"https://www.google.com/search?q={q_exact}"},
-            {"label": "بحث Google (بدون +)", "url": f"https://www.google.com/search?q={q_plain}"},
-            {"label": "رابط واتساب مباشر", "url": f"https://wa.me/{e164.replace('+', '')}"},
-            {"label": "بحث واسع للمنصات", "url": f"https://www.google.com/search?q={q_exact}+OR+%22{q_plain}%22"},
+            {"label": "فحص الاسم في Truecaller", "url": f"https://www.truecaller.com/search/{region_code}/{plain}"},
+            {"label": "فحص في Sync.me", "url": f"https://sync.me/search/?number={urllib.parse.quote(e164)}"},
+            {"label": "فتح في واتساب", "url": f"https://wa.me/{plain}"},
+            {"label": "فتح في تليجرام", "url": f"https://t.me/{e164}"},
+            {"label": "بحث فيسبوك (Google)", "url": f"https://www.google.com/search?q=site:facebook.com+({q_exact}+OR+{q_plain})"},
+            {"label": "بحث تليجرام (Google)", "url": f"https://www.google.com/search?q=site:t.me+({q_exact}+OR+{q_plain})"},
+            {"label": "بحث Google شامل", "url": f"https://www.google.com/search?q={q_exact}+OR+{q_plain}+OR+{q_local}"},
         ]
+
+        if raw_name:
+            q_name = urllib.parse.quote(f'"{raw_name}"')
+            osint_links.insert(0, {
+                "label": f"بحث الرقم + الاسم ({raw_name})",
+                "url": f"https://www.google.com/search?q=({q_exact}+OR+{q_plain})+AND+{q_name}"
+            })
+            osint_links.insert(1, {
+                "label": f"بحث الاسم في فيسبوك",
+                "url": f"https://www.google.com/search?q=site:facebook.com+{q_name}"
+            })
 
         return jsonify({
             "valid": is_valid,
