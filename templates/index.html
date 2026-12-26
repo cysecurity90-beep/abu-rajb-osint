@@ -55,6 +55,12 @@
     .link-btn:hover { border-color: var(--accent); }
     .footer-note { color: var(--muted); font-size: 0.82rem; text-align: center; line-height: 1.6; }
     #results, #installBtn { display: none; }
+    #toastMsg {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: var(--accent); border: 1px solid var(--accent);
+      padding: 10px 16px; border-radius: 10px; font-size: 0.9rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45); display: none; z-index: 9999;
+    }
   </style>
 </head>
 <body>
@@ -101,9 +107,12 @@
     </p>
   </div>
 
+  <div id="toastMsg"></div>
+
   <script>
     let lastData = null;
     let deferredPrompt = null;
+    let toastTimer = null;
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -121,6 +130,26 @@
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+    }
+
+    function handleOsintClick(phone, url) {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(phone).catch(() => {});
+      }
+      if (url && url.includes("t.me/")) {
+        showToast("تم نسخ الرقم — الصقه في البوت");
+      } else {
+        showToast("تم نسخ الرقم — الصقه في البوت");
+      }
     }
 
     async function analyzePhone() {
@@ -158,8 +187,12 @@
           <div class="item"><div class="label">المنطقة الزمنية</div><div class="value">${(data.timezones || []).join(", ") || "غير متوفر"}</div></div>
         `;
 
+        const safePhone = encodeURIComponent(data.e164);
         document.getElementById("osintLinks").innerHTML = data.osint_links
-          .map(l => `<a class="link-btn" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`)
+          .map(l => {
+            const encodedUrl = encodeURIComponent(l.url);
+            return `<a class="link-btn" href="${l.url}" target="_blank" rel="noopener" onclick="handleOsintClick(decodeURIComponent('${safePhone}'), decodeURIComponent('${encodedUrl}'))">${l.label}</a>`;
+          })
           .join("");
 
         saveHistory({ e164: data.e164, location: data.location });
@@ -173,7 +206,10 @@
     function copySummary() {
       if (!lastData) return;
       const txt = `الرقم: ${lastData.e164}\nالمنطقة: ${lastData.location}\nالمشغل: ${lastData.carrier}\nالنوع: ${lastData.type}`;
-      navigator.clipboard?.writeText(txt);
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      }
+      showToast("تم نسخ ملخص النتائج");
     }
 
     function saveHistory(entry) {
