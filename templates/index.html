@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#38bdf8" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <title>محلل الأرقام | Phone OSINT</title>
+  <style>
+    :root {
+      --bg: #0b1120; --card: #111827; --border: #1f2937;
+      --accent: #38bdf8; --accent-hover: #0ea5e9;
+      --text: #f3f4f6; --muted: #9ca3af; --ok: #22c55e; --err: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+      color: var(--text); min-height: 100vh; display: flex; justify-content: center; padding: 32px 16px;
+    }
+    .container { width: 100%; max-width: 740px; }
+    .header { text-align: center; margin-bottom: 24px; }
+    .header h1 { margin: 0 0 8px; font-size: 1.75rem; color: var(--accent); }
+    .header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; margin-bottom: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .search-box { display: flex; gap: 10px; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1; min-width: 220px; background: #0f172a; border: 1px solid #334155;
+      color: var(--text); padding: 12px 14px; border-radius: 10px; font-size: 1rem;
+      direction: ltr; text-align: left;
+    }
+    input[type="text"]:focus { outline: none; border-color: var(--accent); }
+    button {
+      background: var(--accent); color: #082f49; border: none; padding: 12px 20px;
+      border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    button:hover { background: var(--accent-hover); }
+    .btn-sec {
+      background: #1e293b; color: var(--text); border: 1px solid #334155;
+      padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+    }
+    .error { color: var(--err); margin-top: 10px; font-size: 0.9rem; display: none; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .item { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .label { color: var(--muted); font-size: 0.8rem; margin-bottom: 4px; }
+    .value { font-size: 1rem; font-weight: 600; direction: ltr; text-align: right; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .link-btn {
+      text-decoration: none; background: #1e293b; color: var(--accent); border: 1px solid #334155;
+      padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; cursor: pointer;
+    }
+    .footer-note { color: var(--muted); font-size: 0.82rem; text-align: center; line-height: 1.6; }
+    #results, #installBtn { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>محلل بيانات الأرقام (OSINT)</h1>
+      <p>فحص الصيغة الدولية، المشغل، الموقع الجغرافي، وروابط المصادر المفتوحة</p>
+      <div style="margin-top:10px;">
+        <button id="installBtn" class="btn-sec" onclick="installPWA()">تثبيت كتطبيق على الجهاز</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="search-box">
+        <input id="phoneInput" type="text" placeholder="+963 9XX XXX XXX" />
+        <button onclick="analyzePhone()">تحليل</button>
+      </div>
+      <div id="errorMsg" class="error"></div>
+    </div>
+
+    <div id="results">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <span class="label" style="margin:0;">نتائج التحليل</span>
+          <button class="btn-sec" onclick="copySummary()">نسخ الملخص</button>
+        </div>
+        <div class="grid" id="infoGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="label">روابط فحص المصادر المفتوحة</div>
+        <div class="links" id="osintLinks"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">آخر الفحوصات (محلياً على جهازك)</div>
+      <div class="links" id="historyBox"></div>
+    </div>
+
+    <p class="footer-note">
+      تنويه: تعتمد الأداة على قواعد الترقيم الدولية والبحث المفتوح القانوني فقط، ولا تصل إلى قواعد بيانات شركات الاتصالات.
+    </p>
+  </div>
+
+  <script>
+    let lastData = null;
+    let deferredPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBtn").style.display = "inline-block";
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("installBtn").style.display = "none";
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    async function analyzePhone() {
+      const phone = document.getElementById("phoneInput").value.trim();
+      const errorMsg = document.getElementById("errorMsg");
+      const results = document.getElementById("results");
+      errorMsg.style.display = "none";
+      results.style.display = "none";
+
+      try {
+        const res = await fetch("/api/analyze", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errorMsg.textContent = data.error || "تعذر تحليل الرقم.";
+          errorMsg.style.display = "block";
+          return;
+        }
+        lastData = data;
+        const statusText = data.valid
+          ? `<span style="color:var(--ok)">صالح ومطابق</span>`
+          : `<span style="color:#f59e0b">صيغة محتملة</span>`;
+
+        document.getElementById("infoGrid").innerHTML = `
+          <div class="item"><div class="label">الحالة</div><div class="value">${statusText}</div></div>
+          <div class="item"><div class="label">E.164</div><div class="value">${data.e164}</div></div>
+          <div class="item"><div class="label">محلي</div><div class="value">${data.national}</div></div>
+          <div class="item"><div class="label">المنطقة</div><div class="value" style="direction:rtl">${data.location}</div></div>
+          <div class="item"><div class="label">المشغل</div><div class="value">${data.carrier}</div></div>
+          <div class="item"><div class="label">النوع</div><div class="value" style="direction:rtl">${data.type}</div></div>
+          <div class="item"><div class="label">المنطقة الزمنية</div><div class="value">${(data.timezones || []).join(", ") || "غير متوفر"}</div></div>
+        `;
+
+        document.getElementById("osintLinks").innerHTML = data.osint_links
+          .map(l => `<a class="link-btn" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`)
+          .join("");
+
+        saveHistory({ e164: data.e164, location: data.location });
+        results.style.display = "block";
+      } catch {
+        errorMsg.textContent = "تعذر الاتصال بالخادم.";
+        errorMsg.style.display = "block";
+      }
+    }
+
+    function copySummary() {
+      if (!lastData) return;
+      const txt = `الرقم: ${lastData.e164}\nالمنطقة: ${lastData.location}\nالمشغل: ${lastData.carrier}\nالنوع: ${lastData.type}`;
+      navigator.clipboard?.writeText(txt);
+    }
+
+    function saveHistory(entry) {
+      const key = "phone_osint_history_v1";
+      const list = JSON.parse(localStorage.getItem(key) || "[]").filter(x => x.e164 !== entry.e164);
+      list.unshift(entry);
+      localStorage.setItem(key, JSON.stringify(list.slice(0, 8)));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = JSON.parse(localStorage.getItem("phone_osint_history_v1") || "[]");
+      const box = document.getElementById("historyBox");
+      if (!list.length) {
+        box.innerHTML = `<span style="color:var(--muted);font-size:0.85rem;">لا يوجد سجل محلي بعد.</span>`;
+        return;
+      }
+      box.innerHTML = list.map(i =>
+        `<button type="button" class="link-btn" onclick="quickAnalyze('${i.e164}')">${i.e164} — ${i.location}</button>`
+      ).join("");
+    }
+
+    function quickAnalyze(num) {
+      document.getElementById("phoneInput").value = num;
+      analyzePhone();
+    }
+
+    document.getElementById("phoneInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") analyzePhone();
+    });
+    document.addEventListener("DOMContentLoaded", renderHistory);
+  </script>
+</body>
+</html>

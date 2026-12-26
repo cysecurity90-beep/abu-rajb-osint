@@ -1,0 +1,4 @@
+flask
+phonenumbers
+gunicorn
+flask-limiter
