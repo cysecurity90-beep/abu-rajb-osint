@@ -69,7 +69,8 @@ def analyze():
         q_local = urllib.parse.quote(national.replace(" ", ""))
 
         osint_links = [
-            {"label": "فحص الاسم في Truecaller", "url": f"https://www.truecaller.com/search/{region_code}/{plain}"},
+            {"label": "بحث معرف الاسم 1", "url": "https://t.me/Truecallertobot"},
+            {"label": "بحث معرف الاسم 2", "url": "https://t.me/whocallerv5Bot"},
             {"label": "فحص في Sync.me", "url": f"https://sync.me/search/?number={urllib.parse.quote(e164)}"},
             {"label": "فتح في واتساب", "url": f"https://wa.me/{plain}"},
             {"label": "فتح في تليجرام", "url": f"https://t.me/{e164}"},
