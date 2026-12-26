@@ -71,6 +71,7 @@ def analyze():
         osint_links = [
             {"label": "بحث معرف الاسم 1", "url": "https://t.me/Truecallertobot"},
             {"label": "بحث معرف الاسم 2", "url": "https://t.me/whocallerv5Bot"},
+            {"label": "تحميل تطبيق هوية المتصل (Google Play)", "url": "https://play.google.com/store/apps/details?id=com.whos.teamdevcallingme"},
             {"label": "فحص في Sync.me", "url": f"https://sync.me/search/?number={urllib.parse.quote(e164)}"},
             {"label": "فتح في واتساب", "url": f"https://wa.me/{plain}"},
             {"label": "فتح في تليجرام", "url": f"https://t.me/{e164}"},
