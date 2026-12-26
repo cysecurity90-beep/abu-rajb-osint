@@ -8,66 +8,218 @@
   <title>Abu Rajb (OSINT)</title>
   <style>
     :root {
-      --bg: #0b1120; --card: #111827; --border: #1f2937;
-      --accent: #38bdf8; --accent-hover: #0ea5e9;
-      --text: #f3f4f6; --muted: #9ca3af; --ok: #22c55e; --err: #ef4444;
+      --bg: #070d1a;
+      --card: rgba(15, 23, 42, 0.88);
+      --border: rgba(148, 163, 184, 0.18);
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0; background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
-      color: var(--text); min-height: 100vh; display: flex; justify-content: center; padding: 32px 16px;
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 15%, rgba(129, 140, 248, 0.16), transparent 40%),
+        var(--bg);
+      display: flex;
+      justify-content: center;
+      padding: 28px 16px 48px;
     }
-    .container { width: 100%; max-width: 740px; }
-    .header { text-align: center; margin-bottom: 24px; }
-    .header h1 { margin: 0 0 8px; font-size: 1.75rem; color: var(--accent); }
-    .header p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .container { width: 100%; max-width: 760px; }
+    .header { text-align: center; margin-bottom: 22px; }
+    .brand-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .brand-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: 0.4px;
+      direction: ltr;
+      background: linear-gradient(90deg, #38bdf8, #a5f3fc, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .header p { margin: 8px 0 0; color: var(--muted); font-size: 0.92rem; }
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 20px; margin-bottom: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
     }
     .search-box { display: flex; gap: 10px; flex-wrap: wrap; }
     input[type="text"] {
-      flex: 1; min-width: 200px; background: #0f172a; border: 1px solid #334155;
-      color: var(--text); padding: 12px 14px; border-radius: 10px; font-size: 1rem;
+      flex: 1;
+      min-width: 200px;
+      background: #091120;
+      border: 1px solid #293548;
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 1rem;
     }
     #phoneInput { direction: ltr; text-align: left; }
     #nameInput { direction: rtl; text-align: right; }
     input[type="text"]:focus { outline: none; border-color: var(--accent); }
     button {
-      background: var(--accent); color: #082f49; border: none; padding: 12px 20px;
-      border-radius: 10px; font-weight: 700; cursor: pointer; transition: 0.2s;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #061326;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    button:hover { background: var(--accent-hover); }
+    button:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(56, 189, 248, 0.28); }
     .btn-sec {
-      background: #1e293b; color: var(--text); border: 1px solid #334155;
-      padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+      background: #162238;
+      color: var(--text);
+      border: 1px solid #2c3e5c;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
     }
     .error { color: var(--err); margin-top: 10px; font-size: 0.9rem; display: none; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    .item { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .label { color: var(--muted); font-size: 0.8rem; margin-bottom: 4px; }
-    .value { font-size: 1rem; font-weight: 600; direction: ltr; text-align: right; }
-    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-    .link-btn {
-      text-decoration: none; background: #1e293b; color: var(--accent); border: 1px solid #334155;
-      padding: 8px 12px; border-radius: 8px; font-size: 0.88rem; cursor: pointer;
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .item {
+      background: #0a1324;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 12px;
     }
-    .link-btn:hover { border-color: var(--accent); }
-    .footer-note { color: var(--muted); font-size: 0.82rem; text-align: center; line-height: 1.6; }
+    .label { color: var(--muted); font-size: 0.82rem; margin-bottom: 5px; }
+    .value { font-size: 1rem; font-weight: 700; direction: ltr; text-align: right; }
+    .links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-decoration: none;
+      background: linear-gradient(145deg, #13223b, #0c1526);
+      color: var(--text);
+      border: 1px solid #293c5c;
+      padding: 13px 15px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .link-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.18);
+    }
+    .link-left { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+    .link-left span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ico { width: 18px; height: 18px; flex: 0 0 18px; display: inline-flex; align-items: center; justify-content: center; }
+    .ico svg { width: 18px; height: 18px; fill: currentColor; }
+    .link-btn.tg-btn { border-color: rgba(56, 189, 248, 0.55); color: #bae6fd; }
+    .link-btn.wa-btn { border-color: rgba(34, 197, 94, 0.55); color: #bbf7d0; }
+    .link-btn.fb-btn { border-color: rgba(59, 130, 246, 0.6); color: #bfdbfe; }
+    .link-btn.gg-btn { border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+    .link-btn.play-btn { border-color: rgba(16, 185, 129, 0.6); color: #a7f3d0; }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+    .footer-note {
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+      line-height: 1.8;
+      margin-top: 10px;
+    }
+    .site-footer {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.9;
+    }
+    .site-footer strong { color: var(--text); }
+    .cyber-title { color: var(--text); font-weight: 700; margin-bottom: 6px; }
+    .cyber-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 12px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #e0f2fe;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(99, 102, 241, 0.25));
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .cyber-cta:hover { transform: translateY(-1px); border-color: var(--accent); }
     #results, #installBtn { display: none; }
     #toastMsg {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: var(--accent); border: 1px solid var(--accent);
-      padding: 10px 16px; border-radius: 10px; font-size: 0.9rem;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45); display: none; z-index: 9999;
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0b172a;
+      color: #e0f2fe;
+      border: 1px solid var(--accent);
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+      display: none;
+      z-index: 9999;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <h1>Abu Rajb (OSINT)</h1>
-      <p>فحص الصيغة الدولية، المشغل، الموقع الجغرافي، وروابط البحث المباشر عن الاسم</p>
+      <div class="brand-box">
+        <img src="/static/logo.png" alt="Abu Rajb (OSINT)" class="brand-logo" onerror="this.style.display='none'" />
+        <h1>Abu Rajb (OSINT)</h1>
+      </div>
+      <p>بوابة سريعة لفحص الأرقام وفتح أدوات البحث المباشر</p>
       <div style="margin-top:10px;">
         <button id="installBtn" class="btn-sec" onclick="installPWA()">تثبيت كتطبيق على الجهاز</button>
       </div>
@@ -105,6 +257,18 @@
     <p class="footer-note">
       تنويه: تعتمد الأداة على قواعد الترقيم الدولية والبحث المفتوح القانوني فقط، ولا تصل إلى قواعد بيانات شركات الاتصالات.
     </p>
+
+    <footer class="site-footer">
+      <div class="cyber-title">زوروا قناتنا على تلغرام سايبر سكيورتي</div>
+      <a class="cyber-cta" href="https://t.me/C_Security_26" target="_blank" rel="noopener">
+        <span class="ico">
+          <svg viewBox="0 0 24 24"><path d="M9.04 15.44 8.66 20.8c.55 0 .79-.24 1.07-.52l2.57-2.46 5.33 3.9c.98.54 1.67.26 1.93-.9L23.06 4.7c.34-1.57-.57-2.18-1.6-1.8L2.08 10.33c-1.52.59-1.5 1.44-.26 1.82l4.94 1.54L18.23 6.46c.54-.36 1.03-.16.63.2z"/></svg>
+        </span>
+        <span>فتح القناة: C_Security_26</span>
+      </a>
+      <div><strong>Abu Rajb (OSINT)®</strong> — جميع الحقوق محفوظة</div>
+      <div>المبرمج: <strong>عمر أبو رجب</strong> | تاريخ البرمجة: <strong>ديسمبر 2026</strong></div>
+    </footer>
   </div>
 
   <div id="toastMsg"></div>
@@ -113,6 +277,15 @@
     let lastData = null;
     let deferredPrompt = null;
     let toastTimer = null;
+
+    const ICONS = {
+      telegram: '<svg viewBox="0 0 24 24"><path d="M9.04 15.44 8.66 20.8c.55 0 .79-.24 1.07-.52l2.57-2.46 5.33 3.9c.98.54 1.67.26 1.93-.9L23.06 4.7c.34-1.57-.57-2.18-1.6-1.8L2.08 10.33c-1.52.59-1.5 1.44-.26 1.82l4.94 1.54L18.23 6.46c.54-.36 1.03-.16.63.2z"/></svg>',
+      whatsapp: '<svg viewBox="0 0 24 24"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.59 5.96L0 24l6.31-1.66a11.87 11.87 0 0 0 5.76 1.47h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.46-8.43zm-8.45 18.3h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.75.98 1-3.65-.24-.38a9.85 9.85 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.89 7c0 5.45-4.44 9.89-9.88 9.89z"/></svg>',
+      facebook: '<svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg>',
+      google: '<svg viewBox="0 0 24 24"><path d="M21.35 11.1H12v2.98h5.35c-.23 1.24-.94 2.3-2 3.01v2.5h3.24c1.9-1.75 3.01-4.33 3.01-7.39 0-.72-.07-1.42-.2-2.11z"/><path d="M12 22c2.7 0 4.96-.9 6.61-2.4l-3.24-2.5c-.9.6-2.05.96-3.37.96-2.59 0-4.79-1.75-5.58-4.1H3.07v2.58A9.99 9.99 0 0 0 12 22z"/><path d="M6.42 13.96A6.01 6.01 0 0 1 6.1 12c0-.68.12-1.34.32-1.96V7.46H3.07A9.99 9.99 0 0 0 2 12c0 1.61.39 3.14 1.07 4.54l3.35-2.58z"/><path d="M12 5.94c1.47 0 2.79.5 3.83 1.5l2.87-2.87C16.95 2.95 14.7 2 12 2A9.99 9.99 0 0 0 3.07 7.46l3.35 2.58c.79-2.35 2.99-4.1 5.58-4.1z"/></svg>',
+      play: '<svg viewBox="0 0 24 24"><path d="M3.6 2.3 15.8 12 3.6 21.7c-.37-.32-.6-.8-.6-1.35V3.65c0-.55.23-1.03.6-1.35zm13.47 10.7 3.87 3.07-14.4 8.23 10.53-11.3zm0-2L6.54-.3 20.94 7.93 17.07 11z"/></svg>',
+      link: '<svg viewBox="0 0 24 24"><path d="M10.59 13.41a1.996 1.996 0 0 0 2.82 0l4.24-4.24a2 2 0 1 0-2.83-2.83l-1.41 1.41-1.41-1.41 1.41-1.41a4 4 0 0 1 5.66 5.66l-4.24 4.24a4 4 0 0 1-5.66 0 4 4 0 0 1 0-5.66l1.41 1.41a2 2 0 0 0 0 2.83z"/></svg>'
+    };
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -141,15 +314,31 @@
       toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
     }
 
-    function handleOsintClick(phone, url) {
+    function handleOsintClick(phone) {
       if (navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(phone).catch(() => {});
       }
-      if (url && url.includes("t.me/")) {
-        showToast("تم نسخ الرقم — الصقه في البوت");
-      } else {
-        showToast("تم نسخ الرقم — الصقه في البوت");
+      showToast("تم نسخ الرقم — الصقه في البوت");
+    }
+
+    function getBtnMeta(url = "") {
+      const u = url.toLowerCase();
+      if (u.includes("t.me/") || u.includes("telegram")) {
+        return { cls: "link-btn tg-btn", badge: "Telegram", icon: ICONS.telegram };
       }
+      if (u.includes("wa.me") || u.includes("whatsapp")) {
+        return { cls: "link-btn wa-btn", badge: "WhatsApp", icon: ICONS.whatsapp };
+      }
+      if (u.includes("facebook.com") || u.includes("fb.com")) {
+        return { cls: "link-btn fb-btn", badge: "Facebook", icon: ICONS.facebook };
+      }
+      if (u.includes("play.google.com")) {
+        return { cls: "link-btn play-btn", badge: "Google Play", icon: ICONS.play };
+      }
+      if (u.includes("google.")) {
+        return { cls: "link-btn gg-btn", badge: "Google", icon: ICONS.google };
+      }
+      return { cls: "link-btn", badge: "فتح", icon: ICONS.link };
     }
 
     async function analyzePhone() {
@@ -190,8 +379,8 @@
         const safePhone = encodeURIComponent(data.e164);
         document.getElementById("osintLinks").innerHTML = data.osint_links
           .map(l => {
-            const encodedUrl = encodeURIComponent(l.url);
-            return `<a class="link-btn" href="${l.url}" target="_blank" rel="noopener" onclick="handleOsintClick(decodeURIComponent('${safePhone}'), decodeURIComponent('${encodedUrl}'))">${l.label}</a>`;
+            const meta = getBtnMeta(l.url);
+            return `<a class="${meta.cls}" href="${l.url}" target="_blank" rel="noopener" onclick="handleOsintClick(decodeURIComponent('${safePhone}'))"><span class="link-left"><span class="ico">${meta.icon}</span><span>${l.label}</span></span><span class="badge">${meta.badge}</span></a>`;
           })
           .join("");
 
@@ -228,7 +417,7 @@
         return;
       }
       box.innerHTML = list.map(i =>
-        `<button type="button" class="link-btn" onclick="quickAnalyze('${i.e164}')">${i.e164} — ${i.location}</button>`
+        `<button type="button" class="link-btn" onclick="quickAnalyze('${i.e164}')"><span class="link-left"><span>${i.e164} — ${i.location}</span></span><span class="badge">إعادة</span></button>`
       ).join("");
     }
 
